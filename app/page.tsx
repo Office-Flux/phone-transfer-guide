@@ -4,6 +4,7 @@ import Link from "next/link";
 import { AffiliateSlot } from "@/components/affiliate/AffiliateSlot";
 import { NotificationToggle } from "@/components/NotificationToggle";
 import { ReminderTimeline } from "@/components/ReminderTimeline";
+import { getPresetServices } from "@/data/services";
 import { useAppState } from "@/hooks/useAppState";
 import {
   daysUntil,
@@ -12,12 +13,19 @@ import {
 } from "@/lib/schedule";
 
 export default function HomePage() {
-  const { state, progress, schedule, isSetupComplete } = useAppState();
+  const {
+    state,
+    progress,
+    schedule,
+    hasChecklist,
+    hasTransferDate,
+  } = useAppState();
   const today = todayLocal();
   const daysLeft =
     state.transferDate != null
       ? daysUntil(today, state.transferDate)
       : null;
+  const presets = getPresetServices();
 
   return (
     <main className="px-4 pt-8">
@@ -33,25 +41,23 @@ export default function HomePage() {
         </p>
       </header>
 
-      {!isSetupComplete ? (
-        <section className="space-y-4">
-          <div className="rounded-3xl border border-teal-800/10 bg-white/80 p-5 shadow-sm">
-            <h2 className="font-display text-2xl text-slate-900">
-              まずは準備から
-            </h2>
-            <p className="mt-2 text-sm text-slate-600">
-              使っているサービスと機種変更日を選ぶと、あなた専用のタスクリストができます。会員登録は不要です。
-            </p>
-            <Link
-              href="/setup"
-              className="mt-5 inline-flex w-full items-center justify-center rounded-2xl bg-teal-700 px-4 py-3.5 text-sm font-semibold text-white hover:bg-teal-800"
+      <section className="mb-6">
+        <h2 className="mb-2 text-sm font-semibold text-slate-700">
+          最初から入っている重要項目
+        </h2>
+        <ul className="flex flex-wrap gap-2">
+          {presets.map((service) => (
+            <li
+              key={service.id}
+              className="rounded-full border border-teal-800/15 bg-white/80 px-3 py-1.5 text-xs font-medium text-teal-900"
             >
-              チェックリストを作る
-            </Link>
-          </div>
-          <AffiliateSlot placement="home_hero" />
-        </section>
-      ) : (
+              {service.name}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {hasChecklist ? (
         <section className="space-y-6">
           <div className="rounded-3xl border border-teal-800/10 bg-white/90 p-5 shadow-sm">
             <div className="flex items-start justify-between gap-3">
@@ -60,17 +66,23 @@ export default function HomePage() {
                   機種変更まで
                 </p>
                 <p className="font-display mt-1 text-3xl text-slate-900">
-                  {daysLeft === null
-                    ? "—"
-                    : daysLeft > 0
-                      ? `あと${daysLeft}日`
-                      : daysLeft === 0
-                        ? "本日"
-                        : `${Math.abs(daysLeft)}日経過`}
+                  {!hasTransferDate
+                    ? "日付未設定"
+                    : daysLeft === null
+                      ? "—"
+                      : daysLeft > 0
+                        ? `あと${daysLeft}日`
+                        : daysLeft === 0
+                          ? "本日"
+                          : `${Math.abs(daysLeft)}日経過`}
                 </p>
-                {state.transferDate && (
+                {state.transferDate ? (
                   <p className="mt-1 text-sm text-slate-500">
                     予定日 {formatDisplayDate(state.transferDate)}
+                  </p>
+                ) : (
+                  <p className="mt-1 text-sm text-slate-500">
+                    日付を入れると逆算リマインダーが有効になります
                   </p>
                 )}
               </div>
@@ -101,25 +113,49 @@ export default function HomePage() {
                 href="/setup"
                 className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium text-slate-700"
               >
-                設定
+                {hasTransferDate ? "設定" : "日付を設定"}
               </Link>
             </div>
           </div>
 
-          <div>
-            <h2 className="font-display mb-3 text-xl text-slate-900">
-              リマインダー
-            </h2>
-            <ReminderTimeline
-              overdue={schedule.overdue}
-              today={schedule.today}
-              upcoming={schedule.upcoming}
-              transferDate={state.transferDate}
-            />
-          </div>
+          {hasTransferDate ? (
+            <div>
+              <h2 className="font-display mb-3 text-xl text-slate-900">
+                リマインダー
+              </h2>
+              <ReminderTimeline
+                overdue={schedule.overdue}
+                today={schedule.today}
+                upcoming={schedule.upcoming}
+                transferDate={state.transferDate}
+              />
+            </div>
+          ) : (
+            <div className="rounded-2xl border border-dashed border-slate-200 bg-white/70 px-4 py-5 text-sm text-slate-600">
+              主要タスクはすでにリストに入っています。機種変更日を設定すると「何日前に何をするか」が表示されます。
+            </div>
+          )}
 
           <NotificationToggle />
           <AffiliateSlot placement="home_hero" compact />
+        </section>
+      ) : (
+        <section className="space-y-4">
+          <div className="rounded-3xl border border-teal-800/10 bg-white/80 p-5 shadow-sm">
+            <h2 className="font-display text-2xl text-slate-900">
+              まずは準備から
+            </h2>
+            <p className="mt-2 text-sm text-slate-600">
+              使っているサービスと機種変更日を選ぶと、あなた専用のタスクリストができます。
+            </p>
+            <Link
+              href="/setup"
+              className="mt-5 inline-flex w-full items-center justify-center rounded-2xl bg-teal-700 px-4 py-3.5 text-sm font-semibold text-white hover:bg-teal-800"
+            >
+              チェックリストを作る
+            </Link>
+          </div>
+          <AffiliateSlot placement="home_hero" />
         </section>
       )}
     </main>

@@ -5,10 +5,11 @@ import { generateChecklist, progressSummary } from "@/lib/generate-checklist";
 import { buildSchedule } from "@/lib/schedule";
 import {
   DEFAULT_STATE,
+  createCustomTaskId,
   readAppState,
   writeAppState,
 } from "@/lib/storage";
-import type { AppState, ServiceId } from "@/types";
+import type { AppState, CustomTaskInput, ServiceId } from "@/types";
 
 function subscribe(onStoreChange: () => void) {
   window.addEventListener("phone-transfer-guide:storage", onStoreChange);
@@ -86,31 +87,72 @@ export function useAppState() {
     [setState],
   );
 
+  const addCustomTask = useCallback(
+    (input: CustomTaskInput) => {
+      setState((prev) => ({
+        ...prev,
+        customTasks: [
+          ...prev.customTasks,
+          {
+            ...input,
+            id: createCustomTaskId(),
+            createdAt: new Date().toISOString(),
+          },
+        ],
+      }));
+    },
+    [setState],
+  );
+
+  const removeCustomTask = useCallback(
+    (taskId: string) => {
+      setState((prev) => ({
+        ...prev,
+        customTasks: prev.customTasks.filter((t) => t.id !== taskId),
+        completedTaskIds: prev.completedTaskIds.filter((id) => id !== taskId),
+      }));
+    },
+    [setState],
+  );
+
   const tasks = useMemo(
     () =>
       generateChecklist(
         state.selectedServiceIds,
         state.completedTaskIds,
         state.transferDate,
+        state.customTasks,
       ),
-    [state.selectedServiceIds, state.completedTaskIds, state.transferDate],
+    [
+      state.selectedServiceIds,
+      state.completedTaskIds,
+      state.transferDate,
+      state.customTasks,
+    ],
   );
 
   const progress = useMemo(() => progressSummary(tasks), [tasks]);
   const schedule = useMemo(() => buildSchedule(tasks), [tasks]);
-  const isSetupComplete =
-    state.selectedServiceIds.length > 0 && Boolean(state.transferDate);
+  const hasChecklist =
+    state.selectedServiceIds.length > 0 || state.customTasks.length > 0;
+  const hasTransferDate = Boolean(state.transferDate);
+  /** Date set is optional for viewing presets; still useful for reminders. */
+  const isSetupComplete = hasChecklist && hasTransferDate;
 
   return {
     state,
     tasks,
     progress,
     schedule,
+    hasChecklist,
+    hasTransferDate,
     isSetupComplete,
     setSelectedServices,
     setTransferDate,
     toggleTask,
     setNotificationsEnabled,
     saveSetup,
+    addCustomTask,
+    removeCustomTask,
   };
 }

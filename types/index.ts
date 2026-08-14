@@ -9,7 +9,8 @@ export type ServiceId =
   | "bank"
   | "instagram"
   | "x"
-  | "game";
+  | "game"
+  | "authenticator";
 
 export type ServiceCategory =
   | "messenger"
@@ -17,13 +18,21 @@ export type ServiceCategory =
   | "transit"
   | "finance"
   | "sns"
-  | "game";
+  | "game"
+  | "security";
 
 export type ServiceDefinition = {
   id: ServiceId;
   name: string;
   category: ServiceCategory;
+  /** Short summary shown in service picker. */
   description: string;
+  /** Detailed transfer notes and how-to for this service. */
+  instructions: string;
+  /** Official carrier/app transfer or help page. */
+  officialUrl: string;
+  /** Highlight as a recommended preset on first visit. */
+  preset?: boolean;
 };
 
 export type TaskTemplate = {
@@ -32,13 +41,43 @@ export type TaskTemplate = {
   phase: Phase;
   title: string;
   tips: string[];
+  /** Task-specific detailed instructions (falls back to service.instructions). */
+  instructions?: string;
+  /** Task-specific official URL (falls back to service.officialUrl). */
+  officialUrl?: string;
   /** Days before transfer date this should be done (0 = transfer day). */
   daysBefore?: number;
 };
 
-export type ChecklistTask = TaskTemplate & {
+export type CustomTaskInput = {
+  appName: string;
+  title: string;
+  phase: Phase;
+  /** Procedure / caution memo. */
+  memo: string;
+  /** Optional reference / official help URL. */
+  referenceUrl: string;
+  daysBefore?: number;
+};
+
+export type CustomTask = CustomTaskInput & {
+  id: string;
+  createdAt: string;
+};
+
+export type ChecklistTask = {
+  id: string;
+  serviceId: ServiceId | "common" | "custom";
+  phase: Phase;
+  title: string;
+  tips: string[];
+  instructions?: string;
+  officialUrl?: string;
+  daysBefore?: number;
   completed: boolean;
   dueDate?: string; // YYYY-MM-DD
+  isCustom?: boolean;
+  customAppName?: string;
 };
 
 export type AffiliatePlacement =
@@ -64,6 +103,7 @@ export type AppState = {
   selectedServiceIds: ServiceId[];
   transferDate: string | null; // YYYY-MM-DD
   completedTaskIds: string[];
+  customTasks: CustomTask[];
   notificationsEnabled: boolean;
 };
 
@@ -79,3 +119,13 @@ export const PHASE_LABELS: Record<Phase, string> = {
 };
 
 export const STORAGE_KEY = "phone-transfer-guide:v1";
+
+/** Major transfer targets shown as selected by default. */
+export const DEFAULT_PRESET_SERVICE_IDS: ServiceId[] = [
+  "line",
+  "mobile_suica",
+  "paypay",
+  "bank",
+  "game",
+  "authenticator",
+];

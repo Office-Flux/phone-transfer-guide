@@ -13,6 +13,7 @@ const CATEGORY_LABEL: Record<string, string> = {
   payment: "電子マネー・Pay",
   transit: "交通系",
   finance: "金融",
+  security: "セキュリティ",
   sns: "SNS",
   game: "ゲーム",
 };

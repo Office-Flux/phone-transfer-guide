@@ -115,10 +115,10 @@ export const TASK_TEMPLATES: TaskTemplate[] = [
     id: "suica-deposit",
     serviceId: "mobile_suica",
     phase: "before",
-    title: "モバイルSuicaの残高預け入れ・機種変更手続き",
+    title: "交通系ICの残高をサーバーへ預け入れ",
     tips: [
-      "旧端末でモバイルSuicaアプリを開き「機種変更」または「残高の預け入れ」",
-      "手数料や手順はJR東日本の案内に従う",
+      "旧端末でモバイルSuica等のアプリを開き「機種変更」または「残高の預け入れ」",
+      "サーバーへの預け入れ完了まで初期化しない",
       "Apple Pay / Googleウォレットからも削除・移行手順を確認",
       "未完了のまま初期化すると残高が消える恐れあり",
     ],
@@ -141,11 +141,12 @@ export const TASK_TEMPLATES: TaskTemplate[] = [
     id: "paypay-check",
     serviceId: "paypay",
     phase: "before",
-    title: "PayPayのログイン情報と残高確認",
+    title: "キャッシュレス決済のログイン情報を確認",
     tips: [
       "電話番号・パスワード・PINを確認",
       "残高・ポイント残高をメモしておくと安心",
       "本人確認済みかアプリ内で確認",
+      "他のPay系アプリも同様にログイン手段を確認",
     ],
     daysBefore: 3,
   },
@@ -205,16 +206,16 @@ export const TASK_TEMPLATES: TaskTemplate[] = [
     daysBefore: 0,
   },
 
-  // ---- Bank ----
+  // ---- Bank / Securities ----
   {
     id: "bank-prepare",
     serviceId: "bank",
     phase: "before",
-    title: "銀行アプリのワンタイムパスワード・証明書を確認",
+    title: "銀行・証券アプリのセキュリティ再設定を確認",
     tips: [
-      "機種変更前に「トークン移行」「証明書のバックアップ」手順を各行で確認",
+      "機種変更前に「トークン移行」「証明書のバックアップ」手順を各社で確認",
       "アプリによっては旧端末の初期化前に解除が必要",
-      "キャッシュカード・通帳番号を手元に用意",
+      "キャッシュカード・口座番号・取引暗証を手元に用意",
     ],
     daysBefore: 5,
   },
@@ -222,12 +223,38 @@ export const TASK_TEMPLATES: TaskTemplate[] = [
     id: "bank-setup",
     serviceId: "bank",
     phase: "after",
-    title: "新端末で銀行アプリを再登録",
+    title: "新端末で銀行・証券アプリを再登録",
     tips: [
       "アプリを再インストールし、本人確認・ワンタイムパスワードを再設定",
-      "振込・残高照会が問題なく使えるか確認",
+      "残高照会・振込・取引が問題なく使えるか確認",
     ],
     daysBefore: -1,
+  },
+
+  // ---- Authenticator / 2FA apps ----
+  {
+    id: "auth-export",
+    serviceId: "authenticator",
+    phase: "before",
+    title: "認証アプリのアカウントをエクスポート・移行準備",
+    tips: [
+      "Google Authenticator: メニューからアカウントをエクスポート（QR）",
+      "Microsoft Authenticator / Authy など利用中アプリの公式移行手順を確認",
+      "各サービスのバックアップコードを必ず控える",
+      "旧端末を初期化する前に新端末へ移行完了させる",
+    ],
+    daysBefore: 5,
+  },
+  {
+    id: "auth-import",
+    serviceId: "authenticator",
+    phase: "day",
+    title: "新端末で認証アプリを復元",
+    tips: [
+      "新端末に認証アプリをインストールし、エクスポートQRやクラウド同期で復元",
+      "主要サービスのログインでワンタイムコードが使えるか確認",
+    ],
+    daysBefore: 0,
   },
 
   // ---- Instagram ----

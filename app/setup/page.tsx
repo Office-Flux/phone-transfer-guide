@@ -5,6 +5,7 @@ import { useState } from "react";
 import { AffiliateSlot } from "@/components/affiliate/AffiliateSlot";
 import { ServicePicker } from "@/components/ServicePicker";
 import { TransferDatePicker } from "@/components/TransferDatePicker";
+import { getPresetServices } from "@/data/services";
 import { useAppState } from "@/hooks/useAppState";
 import type { ServiceId } from "@/types";
 
@@ -19,12 +20,13 @@ export default function SetupPage() {
   const selectedIds = selected ?? state.selectedServiceIds;
   const dateValue =
     transferDate === undefined ? state.transferDate : transferDate;
+  const presets = getPresetServices();
 
-  const canSave = selectedIds.length > 0 && Boolean(dateValue);
+  const canSave = selectedIds.length > 0;
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!canSave || !dateValue) return;
+    if (!canSave) return;
     saveSetup(selectedIds, dateValue);
     router.push("/checklist");
   };
@@ -37,9 +39,23 @@ export default function SetupPage() {
           使うサービスを選ぶ
         </h1>
         <p className="mt-2 text-sm text-slate-600">
-          選択した内容から、機種変更前・当日・後のタスクを自動生成します。
+          引き継ぎで失敗しやすい主要サービスは最初から選択済みです。不要なものは外し、使うものだけ残してください。
         </p>
       </header>
+
+      <div className="mb-6 rounded-2xl border border-teal-800/10 bg-teal-50/60 px-4 py-3">
+        <p className="text-xs font-semibold tracking-wide text-teal-800 uppercase">
+          プリセット
+        </p>
+        <ul className="mt-2 space-y-1.5">
+          {presets.map((service) => (
+            <li key={service.id} className="text-sm text-slate-700">
+              <span className="font-medium">{service.name}</span>
+              <span className="text-slate-500"> — {service.description}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
 
       <form onSubmit={onSubmit} className="space-y-8 pb-8">
         <TransferDatePicker value={dateValue} onChange={setTransferDate} />
@@ -58,7 +74,7 @@ export default function SetupPage() {
           disabled={!canSave}
           className="w-full rounded-2xl bg-teal-700 px-4 py-3.5 text-sm font-semibold text-white enabled:hover:bg-teal-800 disabled:cursor-not-allowed disabled:bg-slate-300"
         >
-          チェックリストを生成する
+          チェックリストを保存する
         </button>
       </form>
     </main>
