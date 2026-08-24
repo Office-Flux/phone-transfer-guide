@@ -82,12 +82,12 @@ export type ChecklistTask = {
 
 export type AffiliatePlacement =
   | "home_hero"
-  | "setup_carrier"
+  | "setup_plan"
   | "checklist_before_done"
-  | "accessories_case"
-  | "accessories_film"
-  | "trade_in"
-  | "insurance";
+  | "offers_buyback"
+  | "offers_accessories"
+  | "offers_unlimited"
+  | "offers_easy_phone";
 
 export type AffiliateOffer = {
   id: string;
@@ -96,6 +96,10 @@ export type AffiliateOffer = {
   description: string;
   ctaLabel: string;
   href: string;
+  /** A8などのインプレッション計測用ピクセルURL */
+  pixelSrc?: string;
+  /** A8バナー画像など（amp-ad static から変換） */
+  imageSrc?: string;
   active: boolean;
 };
 

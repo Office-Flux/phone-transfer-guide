@@ -1,45 +1,51 @@
 import { AffiliateSlot } from "@/components/affiliate/AffiliateSlot";
+import { getOffers } from "@/data/affiliates";
 
-export default function AccessoriesPage() {
+export default function OffersPage() {
+  const showUnlimited = getOffers("offers_unlimited").length > 0;
+  const showEasyPhone = getOffers("offers_easy_phone").length > 0;
+
   return (
     <main className="px-4 pt-8 pb-4">
       <header className="mb-6">
-        <p className="text-sm font-medium text-teal-800">周辺機器・サービス</p>
+        <p className="text-sm font-medium text-teal-800">お得情報</p>
         <h1 className="font-display mt-1 text-3xl text-slate-900">
-          新端末の準備
+          機種変更と一緒にチェック
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-slate-600">
-          ケースやフィルム、買取・保険など、機種変更のついでに揃えたいものをまとめました。リンク先は
-          <code className="mx-1 rounded bg-slate-100 px-1 text-xs">
-            data/affiliates.ts
-          </code>
-          で差し替えできます。
+          旧端末の買取や、カバー・フィルム、かけ放題プラン、契約しやすい回線など、機種変更と一緒にチェックしたいものをまとめました。
         </p>
       </header>
 
       <div className="space-y-4">
         <section>
-          <h2 className="mb-2 text-sm font-semibold text-slate-700">ケース</h2>
-          <AffiliateSlot placement="accessories_case" />
+          <h2 className="mb-2 text-sm font-semibold text-slate-700">
+            スマホ買取
+          </h2>
+          <AffiliateSlot placement="offers_buyback" all />
         </section>
         <section>
           <h2 className="mb-2 text-sm font-semibold text-slate-700">
-            ガラスフィルム
+            カバー・フィルム
           </h2>
-          <AffiliateSlot placement="accessories_film" />
+          <AffiliateSlot placement="offers_accessories" />
         </section>
-        <section>
-          <h2 className="mb-2 text-sm font-semibold text-slate-700">
-            買取・下取り
-          </h2>
-          <AffiliateSlot placement="trade_in" />
-        </section>
-        <section>
-          <h2 className="mb-2 text-sm font-semibold text-slate-700">
-            保険・補償
-          </h2>
-          <AffiliateSlot placement="insurance" />
-        </section>
+        {showUnlimited ? (
+          <section>
+            <h2 className="mb-2 text-sm font-semibold text-slate-700">
+              お得なかけ放題プラン
+            </h2>
+            <AffiliateSlot placement="offers_unlimited" />
+          </section>
+        ) : null}
+        {showEasyPhone ? (
+          <section>
+            <h2 className="mb-2 text-sm font-semibold text-slate-700">
+              誰でも契約できるスマホ
+            </h2>
+            <AffiliateSlot placement="offers_easy_phone" />
+          </section>
+        ) : null}
       </div>
     </main>
   );

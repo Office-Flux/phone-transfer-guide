@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 const LINKS = [
   { href: "/", label: "ホーム" },
   { href: "/checklist", label: "リスト" },
-  { href: "/accessories", label: "周辺機器" },
+  { href: "/accessories", label: "お得情報" },
 ] as const;
 
 export function BottomNav() {

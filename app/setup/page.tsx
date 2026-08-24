@@ -67,7 +67,7 @@ export default function SetupPage() {
           <ServicePicker selected={selectedIds} onChange={setSelected} />
         </div>
 
-        <AffiliateSlot placement="setup_carrier" />
+        <AffiliateSlot placement="setup_plan" />
 
         <button
           type="submit"
